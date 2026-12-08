@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quran verses for your heart</title>
+<meta name="claude:search" content="A calming Quran verse picker by mood. Tap a mood and the card flips to a verse in Arabic with its meaning. Light mode is a Jannah garden with rivers and trees; dark mode is a Jahannam pit of fire with towering guardians holding maces. Similar to an Islamic comfort or reflection app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1f4a44;--gold:#b8892b;--card:rgba(255,255,255,.74);--edge:rgba(255,255,255,.95);--glow:0 18px 50px rgba(40,120,150,.35);--tab:rgba(255,255,255,.8);--ar:#17594d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--ink:#ffe0d0;--gold:#ff5a1f;--card:rgba(14,2,0,.8);--edge:rgba(255,70,20,.6);--glow:0 0 60px rgba(255,60,0,.5);--tab:rgba(35,5,0,.85);--ar:#ffb08a}}
+:root[data-theme="dark"]{color-scheme:dark;--ink:#ffe0d0;--gold:#ff5a1f;--card:rgba(14,2,0,.8);--edge:rgba(255,70,20,.6);--glow:0 0 60px rgba(255,60,0,.5);--tab:rgba(35,5,0,.85);--ar:#ffb08a}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#bfe9ff}
+body{font-family:'Cormorant Garamond',Georgia,serif;color:var(--ink);overflow-x:hidden}
+.scene{position:fixed;inset:0;width:100%;height:100%;transition:opacity 1s}
+#jahannam{opacity:0}
+:root[data-theme="dark"] #jannah{opacity:0}
+:root[data-theme="dark"] #jahannam{opacity:1}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+main{position:relative;z-index:2;max-width:720px;min-height:100vh;margin:0 auto;padding:24px 16px 40px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:22px}
+.toggle{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:14px;z-index:3;width:48px;height:48px;border-radius:50%;border:1px solid var(--edge);background:var(--tab);font-size:1.4rem;cursor:pointer;box-shadow:var(--glow)}
+.tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;perspective:700px}
+.tab{font:600 1.2rem 'Cormorant Garamond',serif;color:var(--ink);background:var(--tab);border:1px solid var(--edge);border-radius:18px;padding:11px 18px;cursor:pointer;transition:transform .3s,box-shadow .3s}
+.tab:hover{transform:translateY(-4px)}
+.tab[aria-selected="true"]{box-shadow:var(--glow);border-color:var(--gold);animation:spin .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes spin{from{transform:rotateX(0)}to{transform:rotateX(360deg)}}
+.stage{perspective:1200px;width:100%}
+.card{background:var(--card);border:1px solid var(--edge);border-radius:28px;padding:34px 24px 26px;text-align:center;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:var(--glow);min-height:300px;display:flex;flex-direction:column;justify-content:center;gap:16px;transition:transform .35s ease-in,opacity .35s}
+.card.out{transform:rotateY(90deg);opacity:.2}
+:root[data-theme="dark"] .card{animation:flame 3s ease-in-out infinite}
+@keyframes flame{50%{box-shadow:0 0 90px rgba(255,90,0,.75)}}
+.ar{font-family:'Amiri',serif;font-size:clamp(1.8rem,6vw,2.8rem);line-height:2;color:var(--ar);margin:0}
+.en{font-size:clamp(1.25rem,3.6vw,1.6rem);line-height:1.5;margin:0}
+.ref{color:var(--gold);font-weight:600;font-size:1.1rem;margin:0}
+.again{align-self:center;border:1px solid var(--gold);background:transparent;color:var(--ink);font:600 1.05rem 'Cormorant Garamond',serif;padding:8px 18px;border-radius:999px;cursor:pointer}
+.tiny{font-size:.85rem;opacity:.7;margin:0}
+.sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway 6s ease-in-out infinite alternate}
+@keyframes sway{to{transform:rotate(2deg)}}
+.fk{transform-box:fill-box;transform-origin:50% 100%;animation:fk .55s ease-in-out infinite alternate}
+@keyframes fk{from{transform:scale(1,1)}to{transform:scale(.88,1.22) skewX(5deg)}}
+.cloud{animation:drift 60s linear infinite alternate}
+@keyframes drift{to{transform:translateX(120px)}}
+.eye{animation:eye 2s ease-in-out infinite}
+@keyframes eye{50%{opacity:.4}}
+.flow{stroke-dasharray:30 40;animation:flow 3s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-140}}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg class="scene" id="jannah" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9edcff"/><stop offset=".6" stop-color="#ffeaf6"/><stop offset="1" stop-color="#e6ffd9"/></linearGradient>
+<radialGradient id="sun"><stop offset="0" stop-color="#fffbe0"/><stop offset=".4" stop-color="#ffe9a0" stop-opacity=".8"/><stop offset="1" stop-color="#ffe9a0" stop-opacity="0"/></radialGradient>
+<linearGradient id="rv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a6e6ff"/><stop offset="1" stop-color="#37a8e0"/></linearGradient>
+<g id="tr"><rect x="-7" y="-70" width="14" height="70" fill="#8a5a3a"/><circle cx="-30" cy="-75" r="30" fill="#3da35f"/><circle cx="30" cy="-75" r="30" fill="#3da35f"/><circle cy="-100" r="40" fill="#4fba6f"/><circle cy="-130" r="26" fill="#63cf83"/><circle cx="-20" cy="-105" r="5" fill="#ffb3cf"/><circle cx="22" cy="-90" r="5" fill="#ffd36b"/><circle cx="4" cy="-135" r="5" fill="#ffb3cf"/></g>
+</defs>
+<rect width="1000" height="600" fill="url(#sk)"/>
+<circle cx="780" cy="110" r="150" fill="url(#sun)"/>
+<g fill="#fff" opacity=".8"><g class="cloud"><ellipse cx="200" cy="90" rx="90" ry="22"/><ellipse cx="250" cy="75" rx="55" ry="22"/></g><g class="cloud"><ellipse cx="560" cy="150" rx="80" ry="18"/><ellipse cx="600" cy="138" rx="45" ry="18"/></g></g>
+<path d="M0 330 Q150 250 320 320 T620 300 T1000 310 V600 H0Z" fill="#aee8bd"/>
+<path d="M0 370 Q200 310 400 360 T800 345 T1000 360 V600 H0Z" fill="#7fd69a"/>
+<path d="M468 360 C480 400 420 440 360 480 C300 520 230 560 180 600 H640 C600 560 580 520 610 480 C640 440 560 400 534 360Z" fill="url(#rv)"/>
+<g fill="none" stroke="#fff" stroke-width="3" opacity=".7" stroke-linecap="round"><path class="flow" d="M500 380 C480 430 400 480 330 540"/><path class="flow" d="M520 380 C540 440 590 480 560 540" style="animation-delay:-1s"/></g>
+<path d="M0 450 Q250 420 420 520 Q350 560 250 600 H0Z" fill="#5fc47e"/>
+<path d="M1000 440 Q780 430 640 520 Q690 560 760 600 H1000Z" fill="#5fc47e"/>
+<g><use href="#tr" transform="translate(120 440) scale(.9)"/><use href="#tr" transform="translate(300 420) scale(.6)"/><use href="#tr" transform="translate(860 430) scale(1)"/><use href="#tr" transform="translate(700 400) scale(.55)"/><use href="#tr" transform="translate(60 560) scale(1.5)" class="sway"/><use href="#tr" transform="translate(950 570) scale(1.6)" class="sway"/></g>
+<g><circle cx="150" cy="560" r="6" fill="#ff9ec4"/><circle cx="200" cy="580" r="5" fill="#ffe27a"/><circle cx="820" cy="560" r="6" fill="#ff9ec4"/><circle cx="760" cy="585" r="5" fill="#fff"/><circle cx="280" cy="540" r="5" fill="#fff"/></g>
+</svg>
+
+<svg class="scene" id="jahannam" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<linearGradient id="hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#060000"/><stop offset=".6" stop-color="#3a0700"/><stop offset="1" stop-color="#a22000"/></linearGradient>
+<radialGradient id="pit"><stop offset="0" stop-color="#fff0a0"/><stop offset=".25" stop-color="#ff9a00"/><stop offset=".6" stop-color="#d12a00"/><stop offset="1" stop-color="#2a0000"/></radialGradient>
+<linearGradient id="fg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffdf4a"/><stop offset=".5" stop-color="#ff6a00"/><stop offset="1" stop-color="#b00800" stop-opacity=".8"/></linearGradient>
+<path id="fl" d="M0 0C-36 -40 -14 -78 0 -135C14 -78 36 -40 0 0Z" fill="url(#fg)"/>
+<g id="an"><path d="M-30 -160Q-130 -260 -165 -110Q-110 -150 -62 -95Z" fill="#0d0203"/><path d="M30 -160Q130 -260 165 -110Q110 -150 62 -95Z" fill="#0d0203"/><path d="M-34 0L-22 -150Q-20 -188 0 -192Q20 -188 22 -150L34 0Z" fill="#090102"/><path d="M-54 -150Q0 -208 54 -150L42 -132Q0 -172 -42 -132Z" fill="#120304"/><path d="M-19 -198L-12 -240L0 -205L12 -240L19 -198Z" fill="#090102"/><circle cy="-208" r="16" fill="#090102"/><ellipse class="eye" cx="-6" cy="-210" rx="4" ry="2.5" fill="#ff2a00"/><ellipse class="eye" cx="6" cy="-210" rx="4" ry="2.5" fill="#ff2a00"/><path d="M30 -140L50 -105" stroke="#090102" stroke-width="9"/><path d="M50 -40V-270" stroke="#1b0a08" stroke-width="7"/><path d="M50 -300L60 -278L82 -272L62 -262L66 -238L50 -254L34 -238L38 -262L18 -272L40 -278Z" fill="#1b0a08" stroke="#ff4a1c" stroke-width="2"/></g>
+</defs>
+<rect width="1000" height="600" fill="url(#hs)"/>
+<path d="M0 360L90 290L170 350L290 270L400 340L520 280L650 350L780 275L890 340L1000 290V600H0Z" fill="#1a0302"/>
+<path d="M0 420Q250 400 500 410T1000 420V600H0Z" fill="#0c0201"/>
+<ellipse cx="500" cy="480" rx="470" ry="115" fill="#050000" stroke="#ff3d00" stroke-width="3"/>
+<ellipse cx="500" cy="485" rx="430" ry="95" fill="url(#pit)"/>
+<ellipse cx="500" cy="490" rx="300" ry="60" fill="#ffd34a" opacity=".5"/>
+<g><use href="#fl" class="fk" transform="translate(260 480) scale(1.2)"/><use href="#fl" class="fk" transform="translate(380 490) scale(2)" style="animation-delay:-.2s"/><use href="#fl" class="fk" transform="translate(500 495) scale(2.8)" style="animation-delay:-.4s"/><use href="#fl" class="fk" transform="translate(620 490) scale(2)" style="animation-delay:-.1s"/><use href="#fl" class="fk" transform="translate(740 480) scale(1.2)" style="animation-delay:-.3s"/><use href="#fl" class="fk" transform="translate(440 470) scale(1.4)" style="animation-delay:-.5s"/><use href="#fl" class="fk" transform="translate(570 472) scale(1.5)" style="animation-delay:-.35s"/></g>
+<use href="#an" transform="translate(300 450) scale(.75)"/><use href="#an" transform="translate(700 450) scale(-.75 .75)"/>
+<use href="#an" transform="translate(100 600) scale(1.5)"/><use href="#an" transform="translate(900 600) scale(-1.5 1.5)"/>
+</svg>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<button class="toggle" id="theme" aria-label="Switch between Jannah and Jahannam">🔥</button>
+<main>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="stage"><section class="card" id="card" aria-live="polite">
+    <p class="ar" id="ar">كَيْفَ حَالُكَ؟</p>
+    <p class="en" id="en">How are you feeling right now?</p>
+    <p class="ref" id="ref"></p>
+    <button class="again" id="again" hidden>Another verse</button>
+    <p class="tiny">Meanings are short renderings. Please check each verse in a trusted mushaf.</p>
+  </section></div>
+</main>
+<script>
+const MOODS=[
+{n:'Happy',e:'😊',v:[
+ {ar:'لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ',en:'If you are grateful, I will surely give you more.',ref:'Surah Ibrahim 14:7'},
+ {ar:'قُلْ بِفَضْلِ اللَّهِ وَبِرَحْمَتِهِ فَبِذَٰلِكَ فَلْيَفْرَحُوا',en:'Say: in Allah’s grace and mercy, let them rejoice in that.',ref:'Surah Yunus 10:58'}]},
+{n:'Sad',e:'😢',v:[
+ {ar:'فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ الْعُسْرِ يُسْرًا',en:'Indeed, with hardship comes ease. Indeed, with hardship comes ease.',ref:'Surah Ash-Sharh 94:5–6'},
+ {ar:'وَلَا تَهِنُوا وَلَا تَحْزَنُوا',en:'Do not lose heart, and do not grieve.',ref:'Surah Ali ʿImran 3:139'}]},
+{n:'Anxious',e:'😰',v:[
+ {ar:'أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ',en:'Truly, in the remembrance of Allah hearts find rest.',ref:'Surah Ar-Raʿd 13:28'},
+ {ar:'لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا',en:'Allah does not burden a soul beyond what it can bear.',ref:'Surah Al-Baqarah 2:286'}]},
+{n:'Lonely',e:'🌙',v:[
+ {ar:'وَنَحْنُ أَقْرَبُ إِلَيْهِ مِنْ حَبْلِ الْوَرِيدِ',en:'We are closer to him than his jugular vein.',ref:'Surah Qaf 50:16'},
+ {ar:'لَا تَحْزَنْ إِنَّ اللَّهَ مَعَنَا',en:'Do not grieve; indeed, Allah is with us.',ref:'Surah At-Tawbah 9:40'}]},
+{n:'Angry',e:'😤',v:[{ar:'وَالْكَاظِمِينَ الْغَيْظَ وَالْعَافِينَ عَنِ النَّاسِ',en:'Those who restrain their anger and pardon people.',ref:'Surah Ali ʿImran 3:134'}]},
+{n:'Hopeless',e:'🕊️',v:[{ar:'لَا تَقْنَطُوا مِن رَّحْمَةِ اللَّهِ',en:'Do not despair of the mercy of Allah.',ref:'Surah Az-Zumar 39:53'}]}
+];
+const $=id=>document.getElementById(id),card=$('card'),root=document.documentElement;
+let cur=null,idx={};
+MOODS.forEach((m,i)=>{const b=document.createElement('button');b.className='tab';b.role='tab';b.setAttribute('aria-selected','false');b.textContent=m.e+' '+m.n;b.onclick=()=>pick(i,b);$('tabs').appendChild(b)});
+function show(i){const m=MOODS[i];idx[i]=((idx[i]??-1)+1)%m.v.length;const v=m.v[idx[i]];
+ card.classList.add('out');
+ setTimeout(()=>{$('ar').textContent=v.ar;$('en').textContent='“'+v.en+'”';$('ref').textContent=v.ref;$('again').hidden=m.v.length<2;card.classList.remove('out')},350)}
+function pick(i,b){document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected','false'));b.setAttribute('aria-selected','true');cur=i;idx[i]=undefined;show(i)}
+$('again').onclick=()=>cur!==null&&show(cur);
+function setTheme(t){root.setAttribute('data-theme',t);$('theme').textContent=t==='dark'?'🌿':'🔥';try{localStorage.setItem('noor-theme',t)}catch(e){}}
+$('theme').onclick=()=>setTheme(root.getAttribute('data-theme')==='dark'?'light':'dark');
+let saved=null;try{saved=localStorage.getItem('noor-theme')}catch(e){}
+setTheme(saved||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
+const cv=$('fx'),cx=cv.getContext('2d');let W,H,P=[];
+function size(){W=cv.width=innerWidth;H=cv.height=innerHeight}size();addEventListener('resize',size);
+function mk(d,init){return{x:Math.random()*W,y:init?Math.random()*H:(d?H+10:-10),r:d?1+Math.random()*3:4+Math.random()*6,s:.4+Math.random()*1.2,w:Math.random()*6,c:Math.random()}}
+for(let i=0;i<70;i++)P.push(mk(false,true));
+function frame(){const d=root.getAttribute('data-theme')==='dark';cx.clearRect(0,0,W,H);
+ P.forEach((p,i)=>{p.w+=.02;p.x+=Math.sin(p.w)*.6;p.y+=d?-p.s*1.3:p.s*.6;
+  if(d?p.y<-10:p.y>H+10)P[i]=mk(d,false);
+  cx.beginPath();
+  if(d){cx.fillStyle=`hsla(${10+p.c*35},100%,${50+p.c*25}%,${.35+p.c*.5})`;cx.arc(p.x,p.y,p.r,0,7)}
+  else{cx.fillStyle=p.c>.6?'rgba(255,225,140,.7)':'rgba(255,200,225,.65)';cx.ellipse(p.x,p.y,p.r,p.r*.6,p.w,0,7)}
+  cx.fill()});
+ requestAnimationFrame(frame)}
+frame();
+</script>
+</body>
+</html>
